@@ -34,7 +34,13 @@ def load_price_dataset(
             cache_dir=os.path.join("data", "hf")
         )
     else:
-        df = pd.read_csv(os.path.join("data", "price", "all_sp500_prices_2000_2024_delisted_include.csv")) if dataset_type == "sp500" else pd.read_parquet(os.path.join("data", "price", "stock_price_daily.parquet"))
+        override_csv = os.getenv("FINSABER_PRICE_CSV")
+        if override_csv:
+            df = pd.read_csv(override_csv)
+        elif dataset_type == "sp500":
+            df = pd.read_csv(os.path.join("data", "price", "all_sp500_prices_2000_2024_delisted_include.csv"))
+        else:
+            df = pd.read_parquet(os.path.join("data", "price", "stock_price_daily.parquet"))
 
         df["date"] = pd.to_datetime(df["date"])
 
